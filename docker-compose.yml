@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # CodeGenius 后端服务
+  codegenius-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - WORKSPACE_PATH=/projects/user-projects
+      - BAILEI_API_KEY=${BAILEI_API_KEY:-sk-xxx}
+    volumes:
+      - workspace-data:/projects/user-projects
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  # CodeGenius 前端服务（生产模式使用 nginx）
+  codegenius-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - codegenius-backend
+    restart: unless-stopped
+
+volumes:
+  workspace-data:
+    driver: local

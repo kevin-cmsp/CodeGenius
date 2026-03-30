@@ -1,0 +1,132 @@
+server:
+  port: 8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 50MB
+  # Redis 配置（用于速率限制和任务缓存）
+  data:
+    redis:
+      host: 192.168.2.168
+      port: 16379
+      password: 123456
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: 3000ms
+
+# SpringDoc OpenAPI 配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+# Actuator 健康检查
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# 工作空间配置
+workspace:
+  path: "${WORKSPACE_PATH:D:/CodeGeniusWorkspace}"
+
+# 百炼 API 配置
+bailei:
+  api-key: "${BAILEI_API_KEY:sk-457xxxxxxxxx522f750d523d}"
+  model:
+    architect: "qwen-coder-turbo"
+    coder: "qwen-coder-turbo"
+    vl: "qwen-vl-max"
+  # API 调用超时重试配置
+  max-retries: 3
+  # 重试初始等待时间（毫秒），后续按指数退避：3s -> 6s -> 12s
+  retry-initial-delay-ms: 3000
+
+# 编译验证配置（自动检测环境，无需手动指定模式）
+compile-validation:
+  timeout:
+    backend: 300
+    frontend: 180
+  max-retry: 2
+  local-requirements:
+    maven: "3.8+"
+    node: "18+"
+
+# 文件上传配置
+upload:
+  allowed-extensions:
+    - txt
+    - md
+    - docx
+    - jpg
+    - jpeg
+    - png
+    - bmp
+    - webp
+  max-image-size-mb: 5
+
+# 工作流配置
+workflow:
+  # 可选模式: full(全流程), code-only(仅生成代码), quick-prototype(快速原型)
+  default-mode: full
+  # 是否在架构设计完成后暂停等待用户确认
+  interactive-confirm: false
+  # 是否并行执行前后端代码生成
+  parallel-codegen: true
+  # 编译失败后自动修复的最大重试次数（编译失败->工程师修正代码->重新编译）
+  compile-fix-max-retries: 3
+
+# 代码审查配置
+code-review:
+  # AI 审查是否启用
+  ai-review-enabled: true
+  # Checkstyle 违规阈值（超过则重新生成）
+  quality-gate-threshold: 10
+
+# 速率限制配置
+rate-limit:
+  # 每分钟最大请求数（从 20 提高到 120，适应前端轮询）
+  requests-per-minute: 120
+  # 每小时最大任务创建数
+  tasks-per-hour: 10
+  # 任务状态查询接口的特殊限制（更宽松，避免轮询被限流）
+  task-status-requests-per-minute: 60
+
+# 审计日志配置
+audit:
+  # 是否启用审计日志
+  enabled: true
+  # 日志目录
+  log-dir: "${workspace.path}/.codegenius/audit"
+
+# 资源监控阈值
+resource-monitor:
+  cpu-warning-percent: 80
+  memory-max-per-task-mb: 1024
+  disk-min-free-gb: 5
+
+# 日志配置
+logging:
+  level:
+    com.codegenius: INFO
+    com.codegenius.security: DEBUG
+  file:
+    name: "${workspace.path}/.codegenius/logs/codegenius.log"
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 30

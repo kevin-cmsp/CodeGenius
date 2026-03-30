@@ -1,0 +1,21 @@
+:root {
+  --cg-primary: #409eff;
+  --cg-success: #67c23a;
+  --cg-warning: #e6a23c;
+  --cg-danger: #f56c6c;
+  --cg-info: #909399;
+  --cg-bg: #f5f7fa;
+  --cg-card-bg: #ffffff;
+  --cg-text: #303133;
+  --cg-text-secondary: #606266;
+  --cg-border: #dcdfe6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--cg-bg);
+  color: var(--cg-text);
+}
